@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language Learning App</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h1,h2{
+    text-align:center;
+}
+
+.card{
+    background:#fafafa;
+    padding:20px;
+    border-radius:10px;
+    margin-top:15px;
+    text-align:center;
+}
+
+button{
+    padding:10px 15px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.primary{
+    background:#007bff;
+    color:white;
+}
+
+.success{
+    background:#28a745;
+    color:white;
+}
+
+input{
+    width:90%;
+    padding:10px;
+    margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Language Learning App</h1>
+
+<div class="card">
+<h2>Vocabulary Flashcards</h2>
+
+<h3 id="word">Hello</h3>
+<p id="translation">Namaste</p>
+
+<button class="primary" onclick="speakWord()">
+🔊 Pronounce
+</button>
+
+<button class="success" onclick="nextCard()">
+Next Word
+</button>
+</div>
+
+<div class="card">
+<h2>Grammar Tip</h2>
+<p id="grammarTip">
+Use "I am" for present actions.
+</p>
+</div>
+
+<div class="card">
+<h2>Quiz</h2>
+
+<p id="quizQuestion">
+What is the translation of "Thank You"?
+</p>
+
+<input
+type="text"
+id="answer"
+placeholder="Enter Answer">
+
+<br>
+
+<button class="primary" onclick="checkAnswer()">
+Submit
+</button>
+
+<p id="result"></p>
+
+<p>Score: <span id="score">0</span></p>
+
+</div>
+
+</div>
+
+<script>
+
+const words = [
+{
+word:"Hello",
+translation:"Namaste"
+},
+{
+word:"Thank You",
+translation:"Dhanyavad"
+},
+{
+word:"Good Morning",
+translation:"Subhodayam"
+},
+{
+word:"Welcome",
+translation:"Swagatham"
+},
+{
+word:"Friend",
+translation:"Snehitudu"
+}
+];
+
+let current = 0;
+
+function nextCard(){
+
+current =
+Math.floor(Math.random() * words.length);
+
+document.getElementById("word").innerText =
+words[current].word;
+
+document.getElementById("translation").innerText =
+words[current].translation;
+
+loadQuiz();
+}
+
+function speakWord(){
+
+let speech =
+new SpeechSynthesisUtterance(
+words[current].word
+);
+
+speech.lang = "en-US";
+
+window.speechSynthesis.speak(speech);
+}
+
+let score = Number(
+localStorage.getItem("score")
+) || 0;
+
+document.getElementById("score").innerText =
+score;
+
+function loadQuiz(){
+
+document.getElementById("quizQuestion").innerText =
+`What is the translation of "${words[current].word}" ?`;
+
+}
+
+function checkAnswer(){
+
+let userAnswer =
+document.getElementById("answer")
+.value.trim().toLowerCase();
+
+let correctAnswer =
+words[current].translation.toLowerCase();
+
+if(userAnswer === correctAnswer){
+
+score++;
+
+localStorage.setItem(
+"score",
+score
+);
+
+document.getElementById("result")
+.innerHTML = "✅ Correct";
+
+}else{
+
+document.getElementById("result")
+.innerHTML =
+`❌ Correct Answer: ${words[current].translation}`;
+}
+
+document.getElementById("score").innerText =
+score;
+
+document.getElementById("answer").value="";
+}
+
+loadQuiz();
+
+</script>
+
+</body>
+</html>

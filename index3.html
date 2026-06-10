@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fitness Tracker</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h1,h2{
+    text-align:center;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#28a745;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#218838;
+}
+
+.card{
+    background:#fafafa;
+    padding:15px;
+    margin-top:15px;
+    border-radius:8px;
+}
+
+.progress{
+    width:100%;
+    background:#ddd;
+    border-radius:20px;
+    overflow:hidden;
+}
+
+.progress-bar{
+    height:25px;
+    width:0%;
+    background:#28a745;
+    text-align:center;
+    color:white;
+    line-height:25px;
+}
+
+table{
+    width:100%;
+    margin-top:15px;
+    border-collapse:collapse;
+}
+
+table th, table td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>Fitness Tracker App</h1>
+
+<h2>Log Activity</h2>
+
+<input type="number" id="steps" placeholder="Steps">
+
+<select id="exercise">
+<option>Running</option>
+<option>Walking</option>
+<option>Cycling</option>
+<option>Gym Workout</option>
+<option>Yoga</option>
+</select>
+
+<input type="number" id="time" placeholder="Workout Time (minutes)">
+
+<input type="number" id="calories" placeholder="Calories Burned">
+
+<button onclick="saveData()">Save Activity</button>
+
+<div class="card">
+<h2>Daily Progress</h2>
+
+<p><strong>Steps Goal:</strong> 10000</p>
+
+<div class="progress">
+<div class="progress-bar" id="progressBar">0%</div>
+</div>
+</div>
+
+<div class="card">
+<h2>Today's Summary</h2>
+
+<p>Total Steps: <span id="totalSteps">0</span></p>
+<p>Total Calories: <span id="totalCalories">0</span></p>
+<p>Total Workout Time: <span id="totalTime">0</span> mins</p>
+</div>
+
+<div class="card">
+<h2>Activity History</h2>
+
+<table>
+<thead>
+<tr>
+<th>Exercise</th>
+<th>Steps</th>
+<th>Time</th>
+<th>Calories</th>
+</tr>
+</thead>
+<tbody id="history"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+
+let fitnessData =
+JSON.parse(localStorage.getItem("fitnessData")) || [];
+
+function saveData(){
+
+let steps = Number(document.getElementById("steps").value);
+let exercise = document.getElementById("exercise").value;
+let time = Number(document.getElementById("time").value);
+let calories = Number(document.getElementById("calories").value);
+
+if(!steps || !time || !calories){
+alert("Please fill all fields");
+return;
+}
+
+fitnessData.push({
+steps,
+exercise,
+time,
+calories
+});
+
+localStorage.setItem(
+"fitnessData",
+JSON.stringify(fitnessData)
+);
+
+document.getElementById("steps").value="";
+document.getElementById("time").value="";
+document.getElementById("calories").value="";
+
+loadDashboard();
+}
+
+function loadDashboard(){
+
+let totalSteps = 0;
+let totalCalories = 0;
+let totalTime = 0;
+
+let history = document.getElementById("history");
+history.innerHTML="";
+
+fitnessData.forEach(item=>{
+
+totalSteps += item.steps;
+totalCalories += item.calories;
+totalTime += item.time;
+
+history.innerHTML += `
+<tr>
+<td>${item.exercise}</td>
+<td>${item.steps}</td>
+<td>${item.time}</td>
+<td>${item.calories}</td>
+</tr>
+`;
+});
+
+document.getElementById("totalSteps").innerText = totalSteps;
+document.getElementById("totalCalories").innerText = totalCalories;
+document.getElementById("totalTime").innerText = totalTime;
+
+let percentage = Math.min((totalSteps/10000)*100,100);
+
+document.getElementById("progressBar").style.width =
+percentage + "%";
+
+document.getElementById("progressBar").innerText =
+Math.round(percentage) + "%";
+}
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>

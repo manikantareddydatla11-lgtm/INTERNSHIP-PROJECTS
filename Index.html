@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcard Quiz App</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    width:400px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+.card{
+    text-align:center;
+    padding:20px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    margin-bottom:15px;
+}
+
+button{
+    padding:10px 15px;
+    margin:5px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.show{background:#2196F3;color:white;}
+.nav{background:#4CAF50;color:white;}
+.delete{background:red;color:white;}
+.edit{background:orange;color:white;}
+
+input{
+    width:100%;
+    padding:8px;
+    margin:5px 0;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+        <h3 id="question"></h3>
+        <p id="answer" style="display:none;"></p>
+    </div>
+
+    <button class="show" onclick="showAnswer()">Show Answer</button>
+
+    <div>
+        <button class="nav" onclick="prevCard()">Previous</button>
+        <button class="nav" onclick="nextCard()">Next</button>
+    </div>
+
+    <hr>
+
+    <h3>Add / Edit Flashcard</h3>
+
+    <input type="text" id="qInput" placeholder="Question">
+    <input type="text" id="aInput" placeholder="Answer">
+
+    <button class="nav" onclick="addCard()">Add</button>
+    <button class="edit" onclick="editCard()">Edit Current</button>
+    <button class="delete" onclick="deleteCard()">Delete Current</button>
+
+</div>
+
+<script>
+
+let flashcards = [
+    {
+        question:"What is HTML?",
+        answer:"HTML is a markup language."
+    },
+    {
+        question:"What is CSS?",
+        answer:"CSS is used for styling."
+    },
+    {
+        question:"What is JavaScript?",
+        answer:"JavaScript adds interactivity."
+    }
+];
+
+let current = 0;
+
+function displayCard(){
+    document.getElementById("question").innerText =
+        flashcards[current].question;
+
+    document.getElementById("answer").innerText =
+        flashcards[current].answer;
+
+    document.getElementById("answer").style.display = "none";
+}
+
+function showAnswer(){
+    document.getElementById("answer").style.display = "block";
+}
+
+function nextCard(){
+    if(current < flashcards.length-1){
+        current++;
+    }else{
+        current = 0;
+    }
+    displayCard();
+}
+
+function prevCard(){
+    if(current > 0){
+        current--;
+    }else{
+        current = flashcards.length-1;
+    }
+    displayCard();
+}
+
+function addCard(){
+
+    let q = document.getElementById("qInput").value;
+    let a = document.getElementById("aInput").value;
+
+    if(q && a){
+        flashcards.push({
+            question:q,
+            answer:a
+        });
+
+        document.getElementById("qInput").value="";
+        document.getElementById("aInput").value="";
+
+        alert("Flashcard Added");
+    }
+}
+
+function editCard(){
+
+    let q = document.getElementById("qInput").value;
+    let a = document.getElementById("aInput").value;
+
+    if(q && a){
+        flashcards[current].question = q;
+        flashcards[current].answer = a;
+
+        displayCard();
+
+        alert("Flashcard Updated");
+    }
+}
+
+function deleteCard(){
+
+    if(flashcards.length > 1){
+        flashcards.splice(current,1);
+
+        current = 0;
+
+        displayCard();
+
+        alert("Flashcard Deleted");
+    }else{
+        alert("At least one flashcard required.");
+    }
+}
+
+displayCard();
+
+</script>
+
+</body>
+</html>
